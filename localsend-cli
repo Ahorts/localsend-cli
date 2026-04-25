@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""
+localsend-cli — LocalSend protocol v2 CLI
+Entry point for the split package version.
+"""
+import sys
+import os
+
+# Ensure the current directory is in the path so we can import localsend_cli
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from localsend_cli.main import main
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,3 @@
+"""
+localsend-cli package
+"""
