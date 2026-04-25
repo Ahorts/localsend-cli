@@ -55,4 +55,6 @@ Start a server to wait for incoming transfers.
 
 ## Credits
 
+**Localsend**: [Website](https://localsend.org/) [GitHub](https://github.com/localsend/localsend)
+
 **Localsend Protocol**: https://github.com/localsend/protocol
