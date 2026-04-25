@@ -11,23 +11,16 @@ A lightweight, modular Python CLI implementation of the **LocalSend Protocol (v2
 
 ## Installation
 
-### Prerequisites
-- Python 3.8 or higher
-- `requests` and `cryptography` libraries
-
-### Setup
-1. Clone the repository or download the files.
-2. Install dependencies:
-   ```bash
-   pip install requests cryptography
-   ```
+```bash
+pip install localsend-cli
+```
 
 ## Usage
 
 ### Scan for Devices
 Find other LocalSend devices on your network using UDP multicast.
 ```bash
-./localsend-cli scan
+localsend-cli scan
 ```
 *Options:*
 - `--timeout <seconds>`: Duration to listen for responses (default: 5).
@@ -37,7 +30,7 @@ Find other LocalSend devices on your network using UDP multicast.
 ### Send Files
 Send files to a specific target IP.
 ```bash
-./localsend-cli send <device-ip> image.png report.pdf
+localsend-cli send <device-ip> image.png report.pdf
 ```
 *Options:*
 - `--port <port>`: Target port if different from default (53317). You dont need to change this most of the time.
@@ -46,7 +39,7 @@ Send files to a specific target IP.
 ### Receive Files
 Start a server to wait for incoming transfers.
 ```bash
-./localsend-cli receive --output ./incoming
+localsend-cli receive --output ./incoming
 ```
 *Options:*
 - `--output <dir>`: Directory to save received files (default: current directory).
