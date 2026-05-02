@@ -31,6 +31,8 @@ def main():
     p_recv.add_argument("--pin", default=None, help="Require PIN from sender")
     p_recv.add_argument("--clean", action="store_true", help="Minimal output: print only saved paths / received text")
     p_recv.add_argument("--json", action="store_true", help="JSON output: one JSON object per event on stdout")
+    p_recv.add_argument('--interactive-json', action='store_true', 
+        help='JSON output with interactive prompt (for automation)')
 
     args = parser.parse_args()
 

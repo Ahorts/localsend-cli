@@ -1,4 +1,5 @@
 import json
+import sys
 import socket
 import threading
 import time
@@ -20,7 +21,8 @@ def cmd_receive(args):
     pin = getattr(args, 'pin', None)
     clean = getattr(args, 'clean', False)
     as_json = getattr(args, 'json', False)
-    auto_accept = clean or as_json  # non-interactive when piped
+    interactive_json = getattr(args, 'interactive_json', False)
+    auto_accept = clean or (as_json and not interactive_json)  # interactive_json auto_accept etmesin
 
     sessions = {}  # sessionId → {files, tokens}
     _seen_devices = set()
@@ -29,7 +31,7 @@ def cmd_receive(args):
 
     def emit(event: str, data: dict):
         """Unified output — human / clean / json modes."""
-        if as_json:
+        if as_json or interactive_json:  # interactive_json'da da JSON yaz
             print(json.dumps({"event": event, **data}), flush=True)
         elif clean:
             if event == "saved":
@@ -119,7 +121,12 @@ def cmd_receive(args):
 
                 if not self.server.auto_accept:
                     try:
-                        ans = input("    Accept? [y/N] ").strip().lower()
+                        if self.server.interactive_json:
+                            prompt_data = {"event": "prompt", "message": "Accept? [y/N]"}
+                            print(json.dumps(prompt_data), flush=True)
+                            ans = sys.stdin.readline().strip().lower()
+                        else:
+                            ans = input("    Accept? [y/N] ").strip().lower()
                     except EOFError:
                         ans = "n"
                     if ans != "y":
@@ -168,7 +175,7 @@ def cmd_receive(args):
                         break
                     chunks.append(chunk)
                     received += len(chunk)
-                    if not (self.server.clean or self.server.as_json):
+                    if not (self.server.clean or self.server.as_json or self.server.interactive_json):
                         pct = received / length * 100
                         elapsed = time.time() - start
                         speed = received / elapsed if elapsed > 0 else 0
@@ -188,11 +195,11 @@ def cmd_receive(args):
                         out_path = self.server.output_dir / f"{stem}_{counter}{suffix}"
                         counter += 1
 
-                    if not (self.server.clean or self.server.as_json):
+                    if not (self.server.clean or self.server.as_json or self.server.interactive_json):
                         self.server.emit("receiving", {"name": fname, "size": fsize, "path": str(out_path)})
 
                     out_path.write_bytes(raw)
-                    if not (self.server.clean or self.server.as_json):
+                    if not (self.server.clean or self.server.as_json or self.server.interactive_json):
                         print()
                     self.server.emit("saved", {"name": fname, "path": str(out_path), "sender": sender, "size": fsize})
 
@@ -223,18 +230,20 @@ def cmd_receive(args):
             self.clean = kwargs.pop('clean')
             self.as_json = kwargs.pop('as_json')
             self.auto_accept = kwargs.pop('auto_accept')
+            self.interactive_json = kwargs.pop('interactive_json', False)
             super().__init__(*args, **kwargs)
 
     server = ReceiveHTTPServer(("", PORT), ReceiveHandler,
-                               fingerprint=fingerprint,
-                               seen_devices=_seen_devices,
-                               sessions=sessions,
-                               emit=emit,
-                               output_dir=output_dir,
-                               pin=pin,
-                               clean=clean,
-                               as_json=as_json,
-                               auto_accept=auto_accept)
+                                fingerprint=fingerprint,
+                                seen_devices=_seen_devices,
+                                sessions=sessions,
+                                emit=emit,
+                                output_dir=output_dir,
+                                pin=pin,
+                                clean=clean,
+                                as_json=as_json,
+                                auto_accept=auto_accept,
+                                interactive_json=interactive_json)
     
     ssl_ctx = get_ssl_context_server()
     server.socket = ssl_ctx.wrap_socket(server.socket, server_side=True)
