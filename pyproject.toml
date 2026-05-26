@@ -8,6 +8,8 @@ version = "0.1.1"
 description = "LocalSend CLI tool"
 readme = "README.md"
 requires-python = ">=3.8"
+dependencies = ["requests>=2.0", "cryptography>=48.0"]
 
 [project.scripts]
 localsend-cli = "localsend_cli.main:main"
+
